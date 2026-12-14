@@ -565,3 +565,36 @@
 .toast {
   pointer-events: none;
 }
+.section-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.near-count {
+  background: #154257;
+  color: #96f4ff;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 16px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 6px;
+  letter-spacing: 0;
+}
+.tabs button[aria-pressed="true"] .near-count {
+  background: #42def5;
+  color: #0b1424;
+}
+.tabs button:has(.near-count) .unread {
+  top: 4px;
+  right: 4px;
+}
+@media (max-width: 365px), (min-width: 761px) and (max-width: 1120px) {
+  .section-icon {
+    gap: 2px;
+  }
+  .near-count {
+    padding: 0 2px;
+    font-size: 9px;
+  }
+}

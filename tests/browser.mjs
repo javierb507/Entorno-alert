@@ -241,6 +241,7 @@ async function run() {
   await mobile.getByText("Precisión estimada de la ubicación · 18 m").waitFor();
   await mobile.getByLabel("Radio de búsqueda").selectOption("0.5");
   await mobile.locator(".leaflet-overlay-pane path").first().waitFor();
+  assert.equal(await mobile.locator(".mobile-nav .near-count").count(), 4);
   await btn(mobile, "Servicios").tap();
   assert.equal(
     await mobile.getByLabel("Radio de búsqueda").inputValue(),
@@ -248,12 +249,17 @@ async function run() {
   );
   await mobile.getByLabel("Radio de búsqueda").selectOption("25");
   await btn(mobile, "Borrar ubicación").tap();
+  assert.equal(await mobile.locator(".mobile-nav .near-count").count(), 0);
   await btn(mobile, "Alertas").tap();
   await mobile.getByRole("textbox").fill("alcala de henares");
   await mobile.keyboard.press("Enter");
   await btn(mobile, "Servicios").click();
   await btn(mobile, "Hospitales").click();
   await mobile.getByRole("button", { name: /Lista ·/ }).click();
+  const tabTotal = await btn(mobile, "Servicios")
+    .locator(".near-count")
+    .textContent();
+  assert.ok(Number(tabTotal) >= (await mobile.locator(".entry").count()));
   await mobile.locator(".entry").first().click();
   await mobile.getByText("Cómo llegar").waitFor();
   assert.equal(

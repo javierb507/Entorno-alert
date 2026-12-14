@@ -219,25 +219,56 @@ function App() {
           (!publisher || publisher === k) &&
           unavailable(k, s),
       );
-  const records = useMemo(() => {
-    const all = services
-      ? sources.services?.events || []
-      : Object.entries(sources).flatMap(([k, r]) =>
-          modeFor(k) !== mode ||
-          (publisher && publisher !== k) ||
-          now - (r.checked || 0) > 600000
-            ? []
-            : r.events.filter((i) => i.end! > now),
-        );
-    let filtered = all.filter(
-      (i) => (!kind || i.kind === kind) && (!savedOnly || saved.includes(i.id)),
+  // Share the same distance calculations between the tab totals and the feed.
+  const scoped = useMemo(() => {
+    const results: Record<string, Entry[]> = {};
+    for (const [key, source] of Object.entries(sources)) {
+      const directory = key === "services";
+      if (source.error || (!directory && now - (source.checked ?? 0) > 600000))
+        continue;
+      const events = directory
+        ? source.events
+        : source.events.filter((i) => i.end! > now);
+      results[key] = zone
+        ? events.flatMap((item): Entry[] => {
+            if (!located(item)) return [item];
+            const hit = within(item, zone, radius);
+            return hit ? [hit] : [];
+          })
+        : events;
+    }
+    return results;
+  }, [sources, zone, radius, now]);
+  function nearbyBadge(t: Mode) {
+    if (!zone) return null;
+    const keys = Object.keys(endpoints).filter((k) => modeFor(k) === t);
+    const total = keys.reduce(
+      (sum, k) => sum + (scoped[k]?.filter(located).length ?? 0),
+      0,
     );
-    if (zone)
-      filtered = filtered.flatMap((i): Entry[] => {
-        if (!located(i)) return includeUnknown ? [i] : [];
-        const hit = within(i, zone, radius);
-        return hit ? [hit] : [];
-      });
+    const partial = keys.some((k) => !sources[k] || unavailable(k, sources[k]));
+    const title =
+      total +
+      " resultados en " +
+      formatDistance(radius) +
+      (partial ? " · Datos parciales" : "");
+    return (
+      <b className="near-count" title={title} aria-hidden="true">
+        {partial && !total ? "…" : count(total) + (partial ? "+" : "")}
+      </b>
+    );
+  }
+  const records = useMemo(() => {
+    const filtered = Object.entries(scoped).flatMap(([k, items]) =>
+      modeFor(k) === mode && (!publisher || publisher === k)
+        ? items.filter(
+            (i) =>
+              (!zone || includeUnknown || located(i)) &&
+              (!kind || i.kind === kind) &&
+              (!savedOnly || saved.includes(i.id)),
+          )
+        : [],
+    );
     if (sort === "Cercanía" && zone)
       return filtered.sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity));
     if (channel)
@@ -259,14 +290,13 @@ function App() {
         )
       : featured(filtered, now);
   }, [
-    sources,
+    scoped,
     includeUnknown,
     services,
     mode,
     channel,
     publisher,
     zone,
-    radius,
     sort,
     kind,
     savedOnly,
@@ -511,7 +541,10 @@ function App() {
                   aria-pressed={mode === t}
                   onClick={() => switchTab(t)}
                 >
-                  <Icon />
+                  <span className="section-icon">
+                    <Icon />
+                    {nearbyBadge(t)}
+                  </span>
                   {label}
                   {unread(t) && <i className="unread" />}
                 </button>
@@ -965,7 +998,10 @@ function App() {
                         showList(t !== "alerts" && t !== "services");
                       }}
                     >
-                      <Icon />
+                      <span className="section-icon">
+                        <Icon />
+                        {nearbyBadge(t)}
+                      </span>
                       {t === "news" ? "Notas" : label}
                       {unread(t) && " •"}
                     </button>

@@ -35,7 +35,7 @@ Ejecuta `npm run mobile` en el ordenador y abre en el móvil la dirección que i
 
 ## Uso
 
-Busca un municipio, usa el botón de ubicación o desplaza el mapa y pulsa **Buscar en esta zona**. El radio inicial es de 25 km. El selector junto al buscador permite elegir entre 500 m y 300 km. La elección se conserva al cambiar de sección. Las distancias son en línea recta al punto indicado o al límite de una zona meteorológica. Si el centro está dentro de la zona, la distancia es cero. En los tramos viales se toma un punto de referencia.
+Busca un municipio, usa el botón de ubicación o desplaza el mapa y pulsa **Buscar en esta zona**. El radio inicial es de 25 km. El selector junto al buscador permite elegir entre 500 m y 300 km. La elección se conserva al cambiar de sección. Los números de las pestañas cuentan todos los resultados geolocalizados en el radio antes de filtrar por categoría, fuente o guardados. Si faltan datos, aparece una elipsis o un signo + junto al recuento parcial. Las distancias son en línea recta al punto indicado o al límite de una zona meteorológica. Si el centro está dentro de la zona, la distancia es cero. En los tramos viales se toma un punto de referencia.
 
 Alterna entre **Alertas**, **Comunicados**, **Transporte**, **Energía** y **Servicios**. En móvil usa **Lista** para consultar las fichas. Los grupos de una categoría indican su total. Un signo + indica puntos adicionales de varias categorías. Amplía el mapa para separarlos. En la lista, Destacadas prioriza una incidencia por categoría y ordena el resto según relevancia y fecha. Esta ordenación no constituye una escala oficial de gravedad.
 
