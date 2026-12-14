@@ -1,3 +1,4 @@
+import { fetchFeed, readText } from "./http.mjs";
 import { parseDocument } from "htmlparser2";
 import { selectAll, selectOne } from "css-select";
 import { textContent } from "domutils";
@@ -136,11 +137,10 @@ export function parseCrtm(key, input, now = Date.now()) {
   ];
 }
 async function load(key) {
-  const res = await fetch(key === "renfe" ? renfeUrl : urlFor(key), {
+  const res = await fetchFeed(key === "renfe" ? renfeUrl : urlFor(key), {
     signal: AbortSignal.timeout(12000),
   });
-  if (!res.ok) throw Error("HTTP " + res.status);
-  const text = await res.text();
+  const text = await readText(res);
   return key === "renfe" ? parseRenfe(text) : parseCrtm(key, text);
 }
 export const transport = Object.fromEntries(

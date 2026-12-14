@@ -1,3 +1,4 @@
+import { fetchFeed, readText } from "./http.mjs";
 import { parseOmie, omieURL } from "./energy.mjs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -348,9 +349,8 @@ async function policeNews(signal) {
       mes: "0",
       lang: "es",
     });
-    const r = await fetch(url, { method: "POST", body, signal });
-    if (!r.ok) throw Error("HTTP " + r.status);
-    const text = await r.text();
+    const r = await fetchFeed(url, { method: "POST", body, signal });
+    const text = await readText(r);
     const result = JSON.parse(text);
     if (page && !result.contador) break;
     const rows = parseBulletins("nacional", text, now);
@@ -372,7 +372,7 @@ async function request(key) {
   if (key === "nacional") return policeNews(options.signal);
   let r;
   try {
-    r = await fetch(url, options);
+    r = await fetchFeed(url, options);
   } catch (error) {
     // Some hosts omit an intermediate certificate. macOS curl can resolve it
     // using the system trust store. Keep HTTPS verification enabled.
@@ -388,8 +388,7 @@ async function request(key) {
     );
     return parseBulletins(key, stdout);
   }
-  if (!r.ok) throw Error("HTTP " + r.status);
-  return parseBulletins(key, await r.text());
+  return parseBulletins(key, await readText(r));
 }
 export const bulletins = Object.fromEntries(
   Object.keys(names).map((key) => [key, () => request(key)]),

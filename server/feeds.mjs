@@ -1,3 +1,4 @@
+import { fetchFeed, readText } from "./http.mjs";
 import { XMLParser } from "fast-xml-parser";
 import { readFileSync } from "node:fs";
 import { createGunzip } from "node:zlib";
@@ -202,7 +203,7 @@ export async function aemet() {
   const page = await download(
     "https://www.aemet.es/es/eltiempo/prediccion/avisos",
   );
-  const path = (await page.text()).match(
+  const path = (await readText(page)).match(
     /\/es\/geojson\/download\/avisos\/geojson_\d+\.tar\.gz/,
   )?.[0];
   if (!path) throw Error("Archivo AEMET no disponible");
@@ -330,12 +331,11 @@ export function seismic(html, now = Date.now()) {
   return events;
 }
 async function download(url) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw Error("HTTP " + r.status);
+  const r = await fetchFeed(url, { signal: AbortSignal.timeout(20000) });
   return r;
 }
 const parseUrl = (url, parse) => async () =>
-  parse(await (await download(url)).text());
+  parse(await readText(await download(url), 64 * 1024 * 1024));
 export const feeds = {
   dgt: parseUrl(
     "https://nap.dgt.es/datex2/v3/dgt/SituationPublication/datex2_v37.xml",

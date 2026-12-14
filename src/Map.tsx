@@ -289,67 +289,81 @@ export default function MapView({
             Mapa actual ·{" "}
             {fallback ? "Instituto Geográfico Nacional" : "Google Maps"}
           </p>
-          <p>
-            Para activar Google Maps, habilita Maps JavaScript API y la
-            facturación. Restringe tu clave de navegador a esta API y a{" "}
-            <strong>{location.origin}</strong>.
-          </p>
-          <a
-            href="https://developers.google.com/maps/documentation/javascript/get-api-key?hl=es"
-            rel="noreferrer"
-            target="_blank"
-          >
-            Cómo obtener una clave <ArrowUpRight size={14} />
-          </a>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const value = String(
-                new FormData(e.currentTarget).get("browser-key"),
-              ).trim();
-              try {
-                if (value) sessionStorage.setItem("maps-browser-key", value);
-                sessionStorage.setItem("map-provider", "google");
-              } catch {
-                settings.current?.close();
-                notice(
-                  "El navegador ha bloqueado el almacenamiento de sesión.",
-                );
-                return;
-              }
-              location.reload();
-            }}
-          >
-            <label>
-              Clave de navegador
-              <input
-                type="password"
-                autoComplete="off"
-                name="browser-key"
-                required={!key}
-                placeholder={key ? "Clave configurada" : "Introduce tu clave"}
-                minLength={20}
-                pattern="[^\s]+"
-              />
-            </label>
-            <p>
-              Esta clave queda en la pestaña durante la sesión. Al cambiar de
-              mapa se recarga la aplicación.
-            </p>
-            <button type="submit">Activar Google Maps</button>
-            {key && (
-              <button
-                type="button"
-                onClick={() => {
-                  sessionStorage.removeItem("maps-browser-key");
-                  sessionStorage.setItem("map-provider", "ign");
+          {window.isSecureContext ? (
+            <>
+              {" "}
+              <p>
+                Para activar Google Maps, habilita Maps JavaScript API y la
+                facturación. Restringe tu clave de navegador a esta API y a{" "}
+                <strong>{location.origin}</strong>.
+              </p>
+              <a
+                href="https://developers.google.com/maps/documentation/javascript/get-api-key?hl=es"
+                rel="noreferrer"
+                target="_blank"
+              >
+                Cómo obtener una clave <ArrowUpRight size={14} />
+              </a>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const value = String(
+                    new FormData(e.currentTarget).get("browser-key"),
+                  ).trim();
+                  try {
+                    if (value)
+                      sessionStorage.setItem("maps-browser-key", value);
+                    sessionStorage.setItem("map-provider", "google");
+                  } catch {
+                    settings.current?.close();
+                    notice(
+                      "El navegador ha bloqueado el almacenamiento de sesión.",
+                    );
+                    return;
+                  }
                   location.reload();
                 }}
               >
-                Usar IGN y olvidar clave de sesión
-              </button>
-            )}
-          </form>
+                <label>
+                  Clave de navegador
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    name="browser-key"
+                    required={!key}
+                    placeholder={
+                      key ? "Clave configurada" : "Introduce tu clave"
+                    }
+                    minLength={20}
+                    pattern="[^\s]+"
+                  />
+                </label>
+                <p>
+                  Esta clave queda en la pestaña durante la sesión. Al cambiar
+                  de mapa se recarga la aplicación.
+                </p>
+                <button type="submit">Activar Google Maps</button>
+                {key && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sessionStorage.removeItem("maps-browser-key");
+                      sessionStorage.setItem("map-provider", "ign");
+                      location.reload();
+                    }}
+                  >
+                    Usar IGN y olvidar clave de sesión
+                  </button>
+                )}
+              </form>
+            </>
+          ) : (
+            <p>
+              Para introducir una clave de Google Maps abre la aplicación
+              mediante HTTPS o en localhost. Puedes seguir utilizando el mapa
+              del IGN.
+            </p>
+          )}
         </div>
       </dialog>
       {engine &&

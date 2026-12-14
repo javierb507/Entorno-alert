@@ -52,6 +52,11 @@ function cached(key) {
   return entry.result;
 }
 export async function api(req, res) {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.writeHead(405, { Allow: "GET, HEAD" });
+    res.end();
+    return;
+  }
   const key = req.url.slice(1).split("?")[0];
   if (!Object.hasOwn(requests, key)) {
     res.writeHead(404);

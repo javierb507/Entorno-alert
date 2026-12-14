@@ -41,7 +41,8 @@ const server = await preview({
         server.middlewares.use((req, res, next) => {
           if (
             !clients.check(req.socket.remoteAddress) ||
-            req.headers.host !== local.address + ":5180"
+            (req.headers.host ?? req.headers[":authority"]) !==
+              local.address + ":5180"
           ) {
             res.writeHead(403).end();
             return;

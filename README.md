@@ -6,6 +6,18 @@ Mapa local de incidencias y servicios de emergencia en España. Proyecto indepen
 
 **En una emergencia llama al [112](https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/faq/index_es.htm).** Los resultados dependen de la publicación de terceros, pueden llegar tarde y no garantizan la ausencia de riesgos. No hay acceso a despachos del 112 ni a todos los incidentes locales.
 
+[Versión 1.0.0](https://github.com/javierb507/Entorno-alert/tree/v1.0.0) · [Próximas funciones y Wayback](TODO.md) · [Seguridad](SECURITY.md)
+
+## Capturas
+
+Vistas de ejemplo del 14 de diciembre de 2026. Las cifras corresponden al momento de la captura.
+
+![Mapa de España con alertas meteorológicas, de tráfico, incendios y seísmos](docs/capturas/espana.jpg)
+
+| Transporte público | Radio de 10 km | Servicios cercanos |
+| --- | --- | --- |
+| [![Estado del transporte](docs/capturas/transporte.jpg)](docs/capturas/transporte.jpg) | [![Mapa móvil de Alcalá de Henares](docs/capturas/radio.jpg)](docs/capturas/radio.jpg) | [![Servicios ordenados por distancia](docs/capturas/servicios.jpg)](docs/capturas/servicios.jpg) |
+
 ## Ejecución
 
 Con Node.js 22.12 o posterior, ejecuta desde esta carpeta
@@ -28,7 +40,7 @@ Ejecuta `npm run mobile` en el ordenador y abre en el móvil la dirección que i
 ## Mapas
 
 - Sin clave se utiliza el [mapa base del IGN](https://www.ign.es/) mediante Leaflet, con la opción de vista satélite de Esri. El botón de capas permite cambiar de mapa.
-- En **Capas del mapa → Google Maps** puedes introducir una clave de navegador para la sesión de la pestaña. La aplicación intenta usar Google y vuelve al IGN si falla la carga o la autorización.
+- En HTTPS o localhost, en **Capas del mapa → Google Maps** puedes introducir una clave de navegador para la sesión de la pestaña. La aplicación intenta usar Google y vuelve al IGN si falla la carga o la autorización.
 - Para configurarlo de forma persistente, copia `.env.example` a `.env.local`, asigna `VITE_GOOGLE_MAPS_KEY` y reinicia el servidor. Configura tu propio `VITE_GOOGLE_MAP_ID` si distribuyes el proyecto. El valor de demostración permite probar los [marcadores avanzados](https://developers.google.com/maps/documentation/javascript/advanced-markers/start).
 - Google requiere un proyecto con facturación y [Maps JavaScript API](https://developers.google.com/maps/documentation/javascript/get-api-key) habilitada. La clave del navegador es visible al cliente. [Restríngela](https://developers.google.com/maps/api-security-best-practices) a esta API y a los orígenes permitidos, por ejemplo `http://127.0.0.1:5173/*`. El uso puede generar costes. Nunca uses una clave privada de servidor.
 - Las fichas abren Google Maps por coordenadas. Las instalaciones ofrecen indicaciones. Estas acciones funcionan sin configurar la API del mapa integrado.
