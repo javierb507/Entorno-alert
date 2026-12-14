@@ -1,0 +1,47 @@
+{
+  "name": "entorno-alert",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "start": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/*.test.mjs",
+    "test:ui": "node tests/browser.mjs",
+    "mobile": "npm run build && node scripts/mobile.mjs",
+    "brand": "node scripts/brand.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@googlemaps/js-api-loader": "^2.1.3",
+    "@turf/boolean-point-in-polygon": "^7.5.1",
+    "@turf/point-on-feature": "^7.5.1",
+    "@turf/point-to-polygon-distance": "^7.5.1",
+    "css-select": "^7.0.0",
+    "domutils": "^4.1.2",
+    "fast-xml-parser": "^5.12.1",
+    "htmlparser2": "^12.0.0",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tar-stream": "^3.3.0"
+  },
+  "devDependencies": {
+    "@types/google.maps": "^3.67.1",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "playwright": "1.61",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}

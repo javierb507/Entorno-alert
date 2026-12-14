@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <title>Entorno-alert</title>
+  <defs>
+    <linearGradient id="wave" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#6ceaff"/><stop offset=".54" stop-color="#05d6f4"/><stop offset="1" stop-color="#0087ae"/>
+    </linearGradient>
+    <linearGradient id="core" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#101c33"/><stop offset=".65" stop-color="#102637"/><stop offset="1" stop-color="#127a9a"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#wave)" stroke-width="4.3" stroke-linecap="round">
+    <path d="M17 76A45 45 0 0 1 17 15M26 8Q50 -5 74 8M83 15A45 45 0 0 1 83 76"/>
+    <path d="M24 69A35 35 0 0 1 24 22M32 16Q50 6 68 16M76 22A35 35 0 0 1 76 69"/>
+    <path fill="url(#core)" d="M50 95Q24 65 24 46A26 26 0 0 1 76 46Q76 65 50 95Z" stroke-linejoin="round"/>
+  </g>
+  <circle cx="50" cy="46" r="18.8" stroke="#ff791e" stroke-width="5"/>
+  <path d="M36 46H42L47 36L53 56L58 46H64" stroke="#62f3ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
