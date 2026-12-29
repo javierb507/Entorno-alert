@@ -49,6 +49,12 @@ Abre [la vista previa](http://127.0.0.1:5190/Entorno-alert/). En otra terminal, 
 
 Los [trabajos programados de GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) tienen un intervalo mínimo de cinco minutos y pueden retrasarse. Antes de automatizar la publicación conviene medir el tiempo de consulta, despliegue y caché, además de revisar los [límites de Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Esta prueba no activa despliegues ni tareas programadas.
 
+### Comprobación y publicación opcional
+
+El [flujo de Pages](.github/workflows/pages.yml) comprueba la rama `feature/pages-preview` en Ubuntu. Ejecuta las pruebas, genera la copia y la abre con Chromium usando un servidor de archivos. El resumen de GitHub Actions distingue fuentes consultadas sin registros y fuentes sin respuesta. Esta comprobación no publica archivos.
+
+Cuando el flujo llegue a `main`, se podrá ejecutar desde **Actions → Entorno-alert · GitHub Pages → Run workflow**. Por defecto solo comprueba. Para desplegar una copia pública después de revisar las fuentes, configura **Settings → Pages → Source → GitHub Actions**, selecciona `main` y marca la opción de publicación. La publicación es puntual. Sin otra ejecución, la copia caduca y el directorio sigue disponible.
+
 ## Probar en el móvil
 
 Ejecuta `npm run mobile` en el ordenador y abre en el móvil la dirección que imprime la terminal. Ambos deben estar en la misma red Wi-Fi de confianza y la red debe permitir conexiones entre dispositivos. El servidor de prueba escucha en el puerto 5180 de una dirección IPv4 privada y limita el acceso a su subred. Cualquier dispositivo de esa subred puede consultar la aplicación. Si hay varias interfaces, indica la dirección deseada con `MOBILE_IP`. Usa Ctrl+C para detenerlo.

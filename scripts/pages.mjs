@@ -1,4 +1,4 @@
-import { writeFile, mkdir } from "node:fs/promises";
+import { appendFile, writeFile, mkdir } from "node:fs/promises";
 import { requests } from "../server/api.mjs";
 
 const dir = new URL("../dist-pages/Entorno-alert/data/", import.meta.url);
@@ -25,3 +25,30 @@ await writeFile(
   JSON.stringify({ checked: Date.now(), events: await services() }),
 );
 await writeFile(new URL("snapshot.json", dir), JSON.stringify(snapshot));
+
+// Keep the CI report limited to source names and counts.
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const rows = Object.keys(live).map((name) => {
+    const source = snapshot[name];
+    return (
+      "| " +
+      name +
+      " | " +
+      (source.error ? "Sin datos" : "Consultada") +
+      " | " +
+      (source.error ? "—" : source.events.length) +
+      " |"
+    );
+  });
+  const report = [
+    "## Cobertura de la copia estática",
+    "",
+    ok + " de " + rows.length + " fuentes consultadas correctamente.",
+    "",
+    "| Fuente | Estado | Registros |",
+    "| --- | --- | ---: |",
+    ...rows,
+    "",
+  ];
+  await appendFile(process.env.GITHUB_STEP_SUMMARY, report.join("\n"));
+}
