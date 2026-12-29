@@ -172,7 +172,47 @@ async function checkBulletins() {
   await p.close();
 }
 
+async function checkHealth() {
+  const p = await page(1280);
+  let failed = false;
+  await p.route("**/api/*", (r) => {
+    const error = failed && r.request().url().endsWith("/aemet");
+    return r.fulfill({
+      status: error ? 503 : 200,
+      json: error
+        ? {
+            events: [],
+            error: true,
+            reason: "format",
+            attempted: Date.now(),
+            detail: "NO_MOSTRAR",
+          }
+        : { events: [], checked: Date.now() },
+    });
+  });
+  await p.goto(base);
+  await p.getByText("En directo", { exact: true }).waitFor();
+  await p.locator(".status").click();
+  const panel = p.locator('[data-source="aemet"]');
+  await panel.getByText("Sin registros").waitFor();
+  failed = true;
+  await btn(p, "Actualizar").click();
+  await panel.getByText("Formato inesperado").waitFor();
+  assert.doesNotMatch(await panel.innerText(), /Sin constancia|NO_MOSTRAR/);
+  await p.locator('[data-source="dgt"]').getByText("Sin registros").waitFor();
+  const toggle = p.getByRole("checkbox", { name: /Solo problemas/ });
+  await toggle.check();
+  assert.equal(await p.locator(".health-row").count(), 1);
+  failed = false;
+  await btn(p, "Actualizar").click();
+  await p.getByText("Sin errores detectados.", { exact: true }).waitFor();
+  await toggle.uncheck();
+  await panel.getByText("Sin registros").waitFor();
+  await p.close();
+}
+
 async function run() {
+  await checkHealth();
   await checkBulletins();
   const p = await page(1280);
   await p.goto(base);

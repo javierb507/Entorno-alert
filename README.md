@@ -113,7 +113,11 @@ El [símbolo vectorial](public/brand/mark.svg) combina el marcador, las ondas y 
 
 ## Datos y limitaciones
 
-El servidor consulta fuentes predeterminadas. La aplicación actualiza mientras está abierta cada tres minutos y al recuperar el foco. La caché dura 90 segundos para los avisos generales, 170 segundos para comunicados y energía, ocho minutos para los archivos africanos de FIRMS y cinco minutos para el directorio. La hora en cabecera señala la consulta más reciente, no la detección de cada evento. El panel de fuentes muestra los fallos por separado.
+El servidor consulta fuentes predeterminadas. La aplicación actualiza mientras está abierta cada tres minutos y al recuperar el foco. La caché dura 90 segundos para los avisos generales, 170 segundos para comunicados y energía, ocho minutos para los archivos africanos de FIRMS y cinco minutos para el directorio. La hora en cabecera señala la consulta más reciente, no la detección de cada evento. Pulsa el estado de la cabecera para abrir **Fuentes y cobertura**.
+
+El panel incluye 24 fuentes externas y el directorio local. Muestra cobertura, última consulta y último éxito. La antigüedad corresponde a la última lectura válida o, cuando está disponible en transporte, a la actualización del operador. «Sin registros» indica una consulta válida con resultado vacío. Activa **Solo problemas** para ver errores y datos caducados.
+
+**Actualizar** respeta la caché del servidor. En Pages vuelve a leer la copia publicada. El último éxito se conserva en memoria durante la sesión o en la caché del servidor. Las compilaciones estáticas independientes no comparten historial.
 
 | Fuente | Contenido |
 | --- | --- |

@@ -1,3 +1,4 @@
+import { inspectSource } from "./health.mjs";
 import { transport } from "./transport.mjs";
 import { bulletins } from "./bulletins.mjs";
 import { feeds, data, nearby } from "./feeds.mjs";
@@ -38,16 +39,17 @@ function cached(key) {
         ? 480000
         : 90000;
   const entry = { until: Date.now() + ttl };
-  entry.result = requests[key]()
-    .then((events) => {
-      const raw = JSON.stringify({ events, checked: Date.now() });
-      return { raw, gzip: gzipSync(raw) };
-    })
-    .catch((error) => {
-      console.warn("Fuente no disponible", key, error.message);
-      entry.until = Date.now() + 15000;
-      return null;
-    });
+  entry.result = inspectSource(requests[key], item?.lastSuccess).then(
+    (state) => {
+      entry.lastSuccess = state.lastSuccess;
+      if (state.error) {
+        console.warn("Fuente no disponible", key, state.reason);
+        entry.until = Date.now() + 15000;
+      }
+      const raw = JSON.stringify(state);
+      return { raw, gzip: gzipSync(raw), error: state.error };
+    },
+  );
   cache.set(key, entry);
   return entry.result;
 }
@@ -66,11 +68,7 @@ export async function api(req, res) {
   const item = await cached(key);
   res.setHeader("content-type", "application/json; charset=utf-8");
   res.setHeader("cache-control", "no-store");
-  if (!item) {
-    res.writeHead(503);
-    res.end('{"error":"Fuente no disponible"}');
-    return;
-  }
+  if (item.error) res.statusCode = 503;
   if (req.headers["accept-encoding"]?.includes("gzip")) {
     res.setHeader("content-encoding", "gzip");
     res.end(item.gzip);

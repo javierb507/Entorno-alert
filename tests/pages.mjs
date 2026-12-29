@@ -67,6 +67,17 @@ try {
   await page.reload();
   await page.locator(".snapshot-warning").waitFor();
   assert.match(await page.locator(".snapshot-warning").innerText(), /caducada/);
+  await page.locator(".status").click();
+  await page
+    .locator('[data-source="dgt"]')
+    .getByText("Datos caducados")
+    .waitFor();
+  assert.ok(
+    await page
+      .locator("dialog[open]")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  );
+  await button("Cerrar").click();
   assert.equal(await page.locator(".pin").count(), 0);
   await button("Servicios").click();
   await page.locator(".pin").first().waitFor();

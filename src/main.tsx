@@ -45,8 +45,11 @@ import {
   type Item,
   type Zone,
 } from "./model";
+import SourceHealth from "./SourceHealth";
 import { useBulletins } from "./useBulletins";
 import {
+  expiredSource,
+  type Status,
   isSnapshot,
   maxAge,
   useData,
@@ -206,12 +209,8 @@ function App() {
   }
   const scroll = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const unavailable = (k: string, s: { error?: boolean; checked?: number }) =>
-    s.error ||
-    (k !== "services" && !!s.checked && now - s.checked > maxAge) ||
-    (modeFor(k) === "transport" &&
-      s.checked !== undefined &&
-      (sources[k]?.events[0]?.updated ?? now) + maxAge <= now);
+  const unavailable = (k: string, s: Status) =>
+    s.error || expiredSource(k, s, now);
   const hasErrors = Object.entries(sources).some(([k, s]) => unavailable(k, s));
   const checked = Math.max(
     ...Object.entries(sources).map(([k, s]) =>
@@ -241,8 +240,7 @@ function App() {
     const results: Record<string, Entry[]> = {};
     for (const [key, source] of Object.entries(sources)) {
       const directory = key === "services";
-      if (source.error || (!directory && now - (source.checked ?? 0) > maxAge))
-        continue;
+      if (source.error || expiredSource(key, source, now)) continue;
       const events = directory
         ? source.events
         : source.events.filter((i) => i.end! > now);
@@ -1049,6 +1047,7 @@ function App() {
         </div>
       )}
       <dialog
+        className={popup === "info" ? "sources-dialog" : ""}
         ref={dialog}
         onCancel={() => open("")}
         onClick={(e) => {
@@ -1084,6 +1083,12 @@ function App() {
                 Los datos pueden llegar con retraso. La ausencia de avisos no
                 garantiza que la zona sea segura.
               </p>
+              <SourceHealth
+                sources={sources}
+                now={now}
+                busy={busy}
+                refresh={refresh}
+              />
               <p>
                 Comunicados incluye seguridad ciudadana, ciberseguridad y
                 alertas alimentarias. La cobertura es parcial. Los marcadores
@@ -1103,18 +1108,6 @@ function App() {
                 24 horas del canal reciente de OMIE. La cobertura no es
                 exhaustiva.
               </p>
-              {Object.entries(endpoints).map(([k, name]) => (
-                <div className="source" key={k}>
-                  {name}
-                  <small>
-                    {sources[k] && unavailable(k, sources[k])
-                      ? "No disponible"
-                      : sources[k]?.checked
-                        ? "Consultado · " + clock(sources[k].checked!)
-                        : "Consultando…"}
-                  </small>
-                </div>
-              ))}
               <p>
                 © AEMET proporciona avisos vigentes y previstos en 24 horas. La
                 DGT cubre tramos de carretera, con cobertura limitada en

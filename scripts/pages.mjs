@@ -1,3 +1,4 @@
+import { inspectSource } from "../server/health.mjs";
 import { appendFile, writeFile, mkdir } from "node:fs/promises";
 import { requests } from "../server/api.mjs";
 
@@ -7,14 +8,9 @@ const { services, ...live } = requests;
 const snapshot = {};
 await Promise.all(
   Object.entries(live).map(async ([name, read]) => {
-    try {
-      const events = await read();
-      snapshot[name] = { checked: Date.now(), events };
-      console.log(name, events.length);
-    } catch (error) {
-      console.warn(name, error.message);
-      snapshot[name] = { error: true, events: [] };
-    }
+    const state = await inspectSource(read);
+    snapshot[name] = state;
+    console.log(name, state.reason ?? state.events.length);
   }),
 );
 const ok = Object.values(snapshot).filter((s) => !s.error).length;
@@ -34,7 +30,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
       "| " +
       name +
       " | " +
-      (source.error ? "Sin datos" : "Consultada") +
+      (source.error ? source.reason : "Consultada") +
       " | " +
       (source.error ? "—" : source.events.length) +
       " |"
