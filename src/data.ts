@@ -46,31 +46,65 @@ export const endpoints = {
   services: "OpenStreetMap",
 };
 export type Status = { events: Entry[]; checked?: number; error?: boolean };
+export const isSnapshot = import.meta.env.MODE === "pages";
+export const maxAge = 600000;
+
+async function readJson(path: string) {
+  const r = await fetch(import.meta.env.BASE_URL + path, {
+    cache: "no-cache",
+    signal: AbortSignal.timeout(45000),
+  });
+  if (!r.ok) throw Error("Datos no disponibles");
+  return r.json();
+}
+
+function validate(data: Status): Status {
+  if (
+    !Array.isArray(data?.events) ||
+    !Number.isFinite(data.checked) ||
+    data.error
+  )
+    return { events: [], error: true };
+  return data;
+}
+
 export function useData() {
   const [sources, set] = useState<Record<string, Status>>({});
   const [busy, setBusy] = useState(true);
   const [now, setNow] = useState(Date.now);
   const reading = useRef(false);
+  const directory = useRef<Status | null>(null);
   async function refresh() {
     if (reading.current) return;
     reading.current = true;
     setBusy(true);
-    await Promise.all(
-      Object.keys(endpoints).map(async (key) => {
-        let state: Status;
-        try {
-          const r = await fetch("/api/" + key, {
-            signal: AbortSignal.timeout(45000),
-          });
-          if (!r.ok) throw Error();
-          state = await r.json();
-          if (!Array.isArray(state.events)) throw Error();
-        } catch {
-          state = { events: [], error: true };
-        }
-        set((prev) => ({ ...prev, [key]: state }));
-      }),
-    );
+    if (isSnapshot) {
+      const [snapshot, services] = await Promise.all([
+        readJson("data/snapshot.json").catch(() => null),
+        directory.current ??
+          readJson("data/services.json")
+            .then(validate)
+            .catch(() => null),
+      ]);
+      if (services && !services.error) directory.current = services;
+      set(
+        Object.fromEntries(
+          Object.keys(endpoints).map((key) => [
+            key,
+            validate(key === "services" ? services : snapshot?.[key]),
+          ]),
+        ),
+      );
+    } else {
+      await Promise.all(
+        Object.keys(endpoints).map(async (key) => {
+          const state = await readJson("api/" + key)
+            .then(validate)
+            .catch(() => ({ events: [], error: true }));
+          set((prev) => ({ ...prev, [key]: state }));
+        }),
+      );
+    }
     setNow(Date.now());
     setBusy(false);
     reading.current = false;

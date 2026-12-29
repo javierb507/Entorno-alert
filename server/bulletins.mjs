@@ -377,7 +377,7 @@ async function request(key) {
     // Some hosts omit an intermediate certificate. macOS curl can resolve it
     // using the system trust store. Keep HTTPS verification enabled.
     if (
-      !["alcala", "omie"].includes(key) ||
+      !["alcala", "omie", "ertzaintza"].includes(key) ||
       error.cause?.code !== "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
     )
       throw error;

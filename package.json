@@ -14,7 +14,10 @@
     "test": "node --test tests/*.test.mjs",
     "test:ui": "node tests/browser.mjs",
     "mobile": "npm run build && node scripts/mobile.mjs",
-    "brand": "node scripts/brand.mjs"
+    "brand": "node scripts/brand.mjs",
+    "build:pages": "tsc --noEmit && vite build --mode pages --base /Entorno-alert/ --outDir dist-pages/Entorno-alert && node scripts/pages.mjs",
+    "preview:pages": "python3 -m http.server 5190 --bind 127.0.0.1 --directory dist-pages",
+    "test:pages": "node tests/pages.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

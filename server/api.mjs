@@ -3,7 +3,7 @@ import { bulletins } from "./bulletins.mjs";
 import { feeds, data, nearby } from "./feeds.mjs";
 import { gzipSync } from "node:zlib";
 const cache = new Map();
-const requests = {
+export const requests = {
   ...feeds,
   ...transport,
   ...bulletins,

@@ -598,3 +598,24 @@
     font-size: 9px;
   }
 }
+.snapshot-note {
+  width: 100%;
+  padding: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.snapshot-warning {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--night);
+  color: #ffc49b;
+  font-size: 14px;
+  text-align: center;
+  padding: 12px 18px;
+  border-radius: 12px;
+  z-index: 2;
+  pointer-events: none;
+}

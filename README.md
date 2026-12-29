@@ -29,6 +29,26 @@ npm run dev
 
 Abre [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Para probar la compilación local ejecuta `npm run build` y luego `npm start` (puerto 4173). Ambos modos incluyen el servidor de consultas en `/api`. Publicar solo `dist` en GitHub Pages dejaría fuera ese servidor.
 
+## Probar GitHub Pages en local
+
+La variante estática funciona en la ruta de proyecto `/Entorno-alert/`. Con las dependencias instaladas y Python 3 disponible, ejecuta
+
+```sh
+npm run build:pages
+npm run preview:pages
+```
+
+Abre [la vista previa](http://127.0.0.1:5190/Entorno-alert/). En otra terminal, con Chromium de Playwright instalado, ejecuta `npm run test:pages`. La prueba usa un servidor de archivos sin middleware de Vite.
+
+- La compilación genera `dist-pages/Entorno-alert/`. Esa carpeta es la raíz del sitio. El directorio de servicios se carga una vez por sesión de página. Los avisos se leen de `data/snapshot.json`.
+- El navegador comprueba cada tres minutos si hay una copia nueva. El botón de actualizar vuelve a leer la copia publicada. Para renovarla localmente ejecuta `node scripts/pages.mjs` en otra terminal. Si todas las fuentes fallan, la generación devuelve un error.
+- Cada fuente conserva su hora de consulta. Al superar los diez minutos se ocultan sus avisos. El directorio permanece disponible. La generación no crea un historial para Wayback.
+- Antes de publicar, comprueba los permisos de redistribución, la atribución y la minimización de datos por fuente. Revisa las variables `VITE_` de la compilación. Todo el contenido del directorio publicado será descargable.
+
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) sirve archivos estáticos. Para una demostración se puede publicar una copia bajo demanda. Para mantener los avisos actualizados conviene alojar la recopilación en un servicio independiente que publique el JSON por HTTPS y permita su lectura desde el origen del mapa. Esta variante lee los JSON del mismo sitio. La integración con un servicio externo queda pendiente.
+
+Los [trabajos programados de GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) tienen un intervalo mínimo de cinco minutos y pueden retrasarse. Antes de automatizar la publicación conviene medir el tiempo de consulta, despliegue y caché, además de revisar los [límites de Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Esta prueba no activa despliegues ni tareas programadas.
+
 ## Probar en el móvil
 
 Ejecuta `npm run mobile` en el ordenador y abre en el móvil la dirección que imprime la terminal. Ambos deben estar en la misma red Wi-Fi de confianza y la red debe permitir conexiones entre dispositivos. El servidor de prueba escucha en el puerto 5180 de una dirección IPv4 privada y limita el acceso a su subred. Cualquier dispositivo de esa subred puede consultar la aplicación. Si hay varias interfaces, indica la dirección deseada con `MOBILE_IP`. Usa Ctrl+C para detenerlo.
@@ -98,7 +118,7 @@ El servidor consulta fuentes predeterminadas. La aplicación actualiza mientras 
 | [© colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright) | Directorio orientativo, ODbL 1.0, obtenido de [Geofabrik](https://download.geofabrik.de/europe/spain.html) con un complemento de bases de Protección Civil de Madrid extraído mediante Overpass. Diciembre de 2026. La cobertura de Protección Civil es especialmente parcial. No se verifican horarios, disponibilidad, acceso público ni existencia de urgencias. |
 | [GeoNames](https://www.geonames.org/) | Nombres y posiciones de referencia de municipios, CC BY 4.0. Contornos provinciales de [Click That Hood](https://github.com/codeforgermany/click_that_hood/blob/main/public/data/spain-provinces.geojson). El municipio más cercano es orientativo. |
 
-Si Node no consigue completar la cadena de certificados del Ayuntamiento de Alcalá o de OMIE, el servidor intenta la misma consulta con `curl` y la verificación TLS activa.
+Si Node no consigue completar la cadena de certificados del Ayuntamiento de Alcalá, de la Ertzaintza o de OMIE, el servidor intenta la misma consulta con `curl` y la verificación TLS activa.
 
 Los scripts de actualización de los datos de referencia son opcionales. Se ejecutan desde la raíz con `uv run --with shapely scripts/towns.py` y `uv run --with remotezip --with pyshp scripts/services.py`. El segundo reutiliza los archivos de `.services-cache` si existen. Para obtener una nueva instantánea usa una caché vacía. El complemento `data/civil-madrid.json` contiene puntos OSM de ambulancias y respuesta a emergencias con Protección Civil en el nombre. Se actualiza por separado.
 

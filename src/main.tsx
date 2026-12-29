@@ -46,7 +46,14 @@ import {
   type Zone,
 } from "./model";
 import { useBulletins } from "./useBulletins";
-import { useData, endpoints, channels, modeFor } from "./data";
+import {
+  isSnapshot,
+  maxAge,
+  useData,
+  endpoints,
+  channels,
+  modeFor,
+} from "./data";
 import { formatDistance } from "./geo";
 import "./style.css";
 import "./theme.css";
@@ -201,16 +208,26 @@ function App() {
   const dialog = useRef<HTMLDialogElement>(null);
   const unavailable = (k: string, s: { error?: boolean; checked?: number }) =>
     s.error ||
-    (k !== "services" && !!s.checked && now - s.checked > 600000) ||
+    (k !== "services" && !!s.checked && now - s.checked > maxAge) ||
     (modeFor(k) === "transport" &&
       s.checked !== undefined &&
-      (sources[k]?.events[0]?.updated ?? now) + 600000 <= now);
+      (sources[k]?.events[0]?.updated ?? now) + maxAge <= now);
   const hasErrors = Object.entries(sources).some(([k, s]) => unavailable(k, s));
   const checked = Math.max(
     ...Object.entries(sources).map(([k, s]) =>
       k === "services" ? 0 : s.checked || 0,
     ),
   );
+  const expired = isSnapshot && checked > 0 && now - checked > maxAge;
+  const statusLabel = busy
+    ? "Actualizando"
+    : expired
+      ? "Copia caducada"
+      : hasErrors
+        ? "Datos parciales"
+        : isSnapshot
+          ? "Datos publicados"
+          : "En directo";
   const failed = services
     ? sources.services?.error
     : Object.entries(sources).some(
@@ -224,7 +241,7 @@ function App() {
     const results: Record<string, Entry[]> = {};
     for (const [key, source] of Object.entries(sources)) {
       const directory = key === "services";
-      if (source.error || (!directory && now - (source.checked ?? 0) > 600000))
+      if (source.error || (!directory && now - (source.checked ?? 0) > maxAge))
         continue;
       const events = directory
         ? source.events
@@ -467,7 +484,7 @@ function App() {
             switchTab("alerts");
           }}
         >
-          <img src="/brand/mark.svg" alt="" />
+          <img src={import.meta.env.BASE_URL + "brand/mark.svg"} alt="" />
           Entorno<b>-</b>
           <span>alert</span>
         </button>
@@ -486,25 +503,21 @@ function App() {
         />
         <div className="actions">
           <button
-            title={
-              busy
-                ? "Actualizando"
-                : hasErrors
-                  ? "Datos parciales"
-                  : "En directo"
-            }
+            title={statusLabel}
             className={"status " + (hasErrors ? "partial" : "")}
             onClick={() => open("info")}
           >
             <span>
               <i />
-              {busy
-                ? "Actualizando"
-                : hasErrors
-                  ? "Datos parciales"
-                  : "En directo"}
+              {statusLabel}
             </span>
-            {checked > 0 && <small>Actualizado a las {clock(checked)}</small>}
+            {checked > 0 && (
+              <small>
+                {isSnapshot
+                  ? fullDate(checked)
+                  : "Actualizado a las " + clock(checked)}
+              </small>
+            )}
           </button>
           <button
             className="refresh"
@@ -687,6 +700,16 @@ function App() {
             )}
           </div>
           <div className="feed" ref={scroll}>
+            {isSnapshot && (
+              <button className="snapshot-note" onClick={() => open("info")}>
+                {checked > 0
+                  ? (expired ? "Copia caducada · " : "Copia · ") +
+                    fullDate(checked)
+                  : busy
+                    ? "Consultando copia…"
+                    : "Copia no disponible"}
+              </button>
+            )}
             {failed && (
               <button className="warn" onClick={() => open("info")}>
                 <TriangleAlert size={16} />
@@ -841,6 +864,16 @@ function App() {
             reset={reset}
             notice={notice}
           />
+          {isSnapshot &&
+            !services &&
+            !focus &&
+            !busy &&
+            (expired || !checked) && (
+              <div className="snapshot-warning" role="status">
+                Sin avisos recientes ·{" "}
+                {expired ? "Copia caducada" : "Copia no disponible"}
+              </div>
+            )}
           <div className="filters">
             {[null, ...groups[mode]].map((k) => {
               const { Icon, color, label } = k
@@ -1045,9 +1078,11 @@ function App() {
           ) : (
             <>
               <p>
-                Consulta automática cada 3 minutos. Los datos pueden llegar con
-                retraso. La ausencia de avisos no garantiza que la zona sea
-                segura.
+                {isSnapshot
+                  ? "Esta versión comprueba cada 3 minutos si se ha publicado otra copia. Los avisos se ocultan a los 10 minutos de su consulta en origen."
+                  : "Consulta automática cada 3 minutos."}{" "}
+                Los datos pueden llegar con retraso. La ausencia de avisos no
+                garantiza que la zona sea segura.
               </p>
               <p>
                 Comunicados incluye seguridad ciudadana, ciberseguridad y

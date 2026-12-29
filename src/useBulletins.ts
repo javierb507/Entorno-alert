@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { channels, type Status } from "./data";
+import { maxAge, channels, type Status } from "./data";
 import { located, within, type Zone, type Entry } from "./model";
 
 // Only compare successful snapshots of the same publisher, never the first load.
@@ -45,7 +45,12 @@ export function useBulletins(
     const additions: Entry[] = [];
     for (const key of Object.keys(channels[channel])) {
       const source = sources[key];
-      if (!source?.checked || source.error) continue;
+      if (
+        !source?.checked ||
+        source.error ||
+        Date.now() - source.checked > maxAge
+      )
+        continue;
       const previous = seen.current.get(key);
       const ids = new Map<string, string>();
       for (const e of source.events) {
@@ -80,7 +85,7 @@ export function useBulletins(
       try {
         const notification = new Notification("Entorno-alert · " + section, {
           body,
-          icon: "/brand/icon-192.png",
+          icon: import.meta.env.BASE_URL + "brand/icon-192.png",
         });
         notification.onclick = () => {
           window.focus();
